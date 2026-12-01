@@ -1,9 +1,12 @@
+
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import Items from "./pages/Items";
 import Services from "./pages/Services";
+import Requests from "./pages/Requests";
+import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -16,14 +19,15 @@ function App() {
           <Route path="/" element={<h1>SWAPP - Home</h1>} />
           <Route path="/items" element={<Items />} />
           <Route path="/services" element={<Services />} />
-          <Route path="/requests" element={<h1>Requests</h1>} />
+          <Route path="/requests" element={<Requests />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+
           <Route
             path="/profile"
             element={
               <ProtectedRoute>
-                <h1>Profile</h1>
+                <Profile />
               </ProtectedRoute>
             }
           />
