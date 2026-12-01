@@ -1,7 +1,9 @@
+
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   return (
@@ -14,9 +16,18 @@ function App() {
           <Route path="/items" element={<h1>Explore Items</h1>} />
           <Route path="/services" element={<h1>Services</h1>} />
           <Route path="/requests" element={<h1>Requests</h1>} />
+
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/profile" element={<h1>Profile</h1>} />
+
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <h1>Profile</h1>
+              </ProtectedRoute>
+            }
+          />
         </Routes>
       </main>
     </>

@@ -1,3 +1,4 @@
+
 import { createContext, useState, useEffect } from "react";
 import apiFetch from "../services/api";
 
@@ -8,6 +9,16 @@ function AuthProvider({ children }) {
   const [token, setToken] = useState(localStorage.getItem("token"));
   const [loading, setLoading] = useState(true);
 
+  // Save token before session verification
+  useEffect(() => {
+    if (token) {
+      localStorage.setItem("token", token);
+    } else {
+      localStorage.removeItem("token");
+    }
+  }, [token]);
+
+  // Verify session
   useEffect(() => {
     const verifySession = async () => {
       if (!token) {
@@ -28,14 +39,6 @@ function AuthProvider({ children }) {
     };
 
     verifySession();
-  }, [token]);
-
-  useEffect(() => {
-    if (token) {
-      localStorage.setItem("token", token);
-    } else {
-      localStorage.removeItem("token");
-    }
   }, [token]);
 
   const login = (userData, userToken) => {
