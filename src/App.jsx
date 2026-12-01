@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
+import Items from "./pages/Items";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -13,7 +14,9 @@ function App() {
       <main className="main-content">
         <Routes>
           <Route path="/" element={<h1>SWAPP - Home</h1>} />
-          <Route path="/items" element={<h1>Explore Items</h1>} />
+
+          <Route path="/items" element={<Items />} />
+
           <Route path="/services" element={<h1>Services</h1>} />
           <Route path="/requests" element={<h1>Requests</h1>} />
 
