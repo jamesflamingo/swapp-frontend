@@ -1,9 +1,74 @@
+
 import { useState, useEffect, useContext } from "react";
 import apiFetch from "../services/api";
 import { AuthContext } from "../context/AuthContext";
+import "../styles/Requests.css";
+
+function RequestFields({ data, onChange, prefix }) {
+  return (
+    <>
+      <div className="request-form-field">
+        <label htmlFor={`${prefix}-title`}>Title</label>
+        <input
+          id={`${prefix}-title`}
+          name="title"
+          value={data.title}
+          onChange={onChange}
+          placeholder="What do you need?"
+          required
+        />
+      </div>
+
+      <div className="request-form-field">
+        <label htmlFor={`${prefix}-description`}>Description</label>
+        <textarea
+          id={`${prefix}-description`}
+          name="description"
+          value={data.description}
+          onChange={onChange}
+          placeholder="Explain how the community can help..."
+          required
+        />
+      </div>
+
+      <div className="request-form-row">
+        <div className="request-form-field">
+          <label htmlFor={`${prefix}-category`}>Category</label>
+          <input
+            id={`${prefix}-category`}
+            name="category"
+            value={data.category}
+            onChange={onChange}
+            placeholder="Community, transport, education..."
+            required
+          />
+        </div>
+
+        <div className="request-form-field">
+          <label htmlFor={`${prefix}-location`}>Location</label>
+          <input
+            id={`${prefix}-location`}
+            name="location"
+            value={data.location}
+            onChange={onChange}
+            placeholder="Cádiz..."
+            required
+          />
+        </div>
+      </div>
+    </>
+  );
+}
 
 function Requests() {
   const { user } = useContext(AuthContext);
+
+  const initialFormData = {
+    title: "",
+    description: "",
+    category: "",
+    location: "",
+  };
 
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -13,23 +78,14 @@ function Requests() {
   const [deleteError, setDeleteError] = useState("");
   const [editError, setEditError] = useState("");
   const [editingRequestId, setEditingRequestId] = useState(null);
+  const [showCreateForm, setShowCreateForm] = useState(false);
 
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    category: "",
-    location: "",
-  });
-
-  const [editData, setEditData] = useState({
-    title: "",
-    description: "",
-    category: "",
-    location: "",
-  });
+  const [formData, setFormData] = useState(initialFormData);
+  const [editData, setEditData] = useState(initialFormData);
 
   const fetchRequests = async () => {
     try {
+      setError("");
       const data = await apiFetch("/api/requests");
       setRequests(data);
     } catch (error) {
@@ -63,13 +119,8 @@ function Requests() {
 
       await fetchRequests();
 
-      setFormData({
-        title: "",
-        description: "",
-        category: "",
-        location: "",
-      });
-
+      setFormData(initialFormData);
+      setShowCreateForm(false);
       setFormMessage("Community request published successfully!");
     } catch (error) {
       setFormError(error.message);
@@ -85,7 +136,9 @@ function Requests() {
       });
 
       setRequests((previousRequests) =>
-        previousRequests.filter((request) => request._id !== requestId)
+        previousRequests.filter(
+          (request) => request._id !== requestId
+        )
       );
     } catch (error) {
       setDeleteError(error.message);
@@ -133,178 +186,261 @@ function Requests() {
     setEditError("");
   };
 
+  const handleCreateButton = () => {
+    setShowCreateForm((previous) => !previous);
+    setFormError("");
+    setFormMessage("");
+  };
+
+  const isRequestOwner = (request) => {
+    const ownerId = request.owner?._id || request.owner;
+    return user && String(ownerId) === String(user._id);
+  };
+
+  const formatLabel = (value) => {
+    if (!value) return "Open";
+
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  };
+
   if (loading) {
-    return <p>Loading requests...</p>;
+    return <p className="requests-status">Loading requests...</p>;
   }
 
   if (error) {
-    return <p>{error}</p>;
+    return <p className="requests-status requests-error">{error}</p>;
   }
 
   return (
-    <section className="requests-page">
-      <h1>Community Requests</h1>
+    <main className="requests-page">
+      <section className="requests-hero">
+        <div className="requests-hero-content">
+          <p className="requests-eyebrow">Community together</p>
 
-      {user ? (
-        <section className="create-request">
-          <h2>Ask the community</h2>
+          <h1>
+            Together, we can
+            <span> make a difference.</span>
+          </h1>
 
-          <form onSubmit={handleSubmit}>
-            <label htmlFor="title">Title</label>
-            <input
-              id="title"
-              name="title"
-              type="text"
-              value={formData.title}
-              onChange={handleChange}
-              required
-            />
-
-            <label htmlFor="description">Description</label>
-            <textarea
-              id="description"
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              required
-            />
-
-            <label htmlFor="category">Category</label>
-            <input
-              id="category"
-              name="category"
-              type="text"
-              value={formData.category}
-              onChange={handleChange}
-              required
-            />
-
-            <label htmlFor="location">Location</label>
-            <input
-              id="location"
-              name="location"
-              type="text"
-              value={formData.location}
-              onChange={handleChange}
-              required
-            />
-
-            <button type="submit">Publish request</button>
-          </form>
-
-          {formMessage && <p>{formMessage}</p>}
-          {formError && <p>{formError}</p>}
-        </section>
-      ) : (
-        <p>Log in to publish a community request.</p>
-      )}
-
-      {deleteError && <p>{deleteError}</p>}
-
-      <section className="requests-list-section">
-        <h2>Open requests</h2>
-
-        {requests.length === 0 ? (
-          <p>No community requests available yet.</p>
-        ) : (
-          <div className="requests-list">
-            {requests.map((request) => (
-              <article key={request._id} className="request-card">
-                {editingRequestId === request._id ? (
-                  <form
-                    onSubmit={(event) =>
-                      handleEditSubmit(event, request._id)
-                    }
-                  >
-                    <h2>Edit request</h2>
-
-                    <label htmlFor={`edit-title-${request._id}`}>
-                      Title
-                    </label>
-                    <input
-                      id={`edit-title-${request._id}`}
-                      name="title"
-                      type="text"
-                      value={editData.title}
-                      onChange={handleEditChange}
-                      required
-                    />
-
-                    <label htmlFor={`edit-description-${request._id}`}>
-                      Description
-                    </label>
-                    <textarea
-                      id={`edit-description-${request._id}`}
-                      name="description"
-                      value={editData.description}
-                      onChange={handleEditChange}
-                      required
-                    />
-
-                    <label htmlFor={`edit-category-${request._id}`}>
-                      Category
-                    </label>
-                    <input
-                      id={`edit-category-${request._id}`}
-                      name="category"
-                      type="text"
-                      value={editData.category}
-                      onChange={handleEditChange}
-                      required
-                    />
-
-                    <label htmlFor={`edit-location-${request._id}`}>
-                      Location
-                    </label>
-                    <input
-                      id={`edit-location-${request._id}`}
-                      name="location"
-                      type="text"
-                      value={editData.location}
-                      onChange={handleEditChange}
-                      required
-                    />
-
-                    <button type="submit">Save changes</button>
-
-                    <button type="button" onClick={handleCancelEdit}>
-                      Cancel
-                    </button>
-
-                    {editError && <p>{editError}</p>}
-                  </form>
-                ) : (
-                  <>
-                    <h2>{request.title}</h2>
-                    <p>{request.description}</p>
-                    <p>Category: {request.category}</p>
-                    <p>Location: {request.location}</p>
-                    <p>Status: {request.status}</p>
-                    <p>Posted by: {request.owner?.name || "Unknown user"}</p>
-
-                    {user && request.owner?._id === user._id && (
-                      <>
-                        <button
-                          onClick={() => handleEditClick(request)}
-                        >
-                          Edit request
-                        </button>
-
-                        <button
-                          onClick={() => handleDelete(request._id)}
-                        >
-                          Delete request
-                        </button>
-                      </>
-                    )}
-                  </>
-                )}
-              </article>
-            ))}
-          </div>
-        )}
+          <p className="requests-hero-description">
+            Ask for help, offer support and bring community
+            ideas to life.
+          </p>
+        </div>
       </section>
-    </section>
+
+      <section className="requests-content">
+        <div className="requests-toolbar">
+          <div className="requests-toolbar-text">
+            <p className="requests-eyebrow">People helping people</p>
+            <h2>Community requests</h2>
+            <p>
+              {requests.length}{" "}
+              {requests.length === 1
+                ? "request available"
+                : "requests available"}
+            </p>
+          </div>
+
+          {user && (
+            <button
+              type="button"
+              className="add-request-button"
+              onClick={handleCreateButton}
+              aria-expanded={showCreateForm}
+            >
+              <span className="add-request-icon">+</span>
+              {showCreateForm ? "Close form" : "Create a request"}
+            </button>
+          )}
+        </div>
+
+        {!user && (
+          <p className="requests-login-message">
+            Log in to publish a community request.
+          </p>
+        )}
+
+        {showCreateForm && user && (
+          <section className="request-form-container">
+            <div className="request-form-heading">
+              <div>
+                <p className="requests-eyebrow">Ask your community</p>
+                <h2>Create a request</h2>
+              </div>
+
+              <button
+                type="button"
+                className="close-request-form"
+                onClick={handleCreateButton}
+                aria-label="Close form"
+              >
+                ×
+              </button>
+            </div>
+
+            <form className="request-form" onSubmit={handleSubmit}>
+              <RequestFields
+                data={formData}
+                onChange={handleChange}
+                prefix="new-request"
+              />
+
+              <div className="request-form-actions">
+                <button type="submit" className="add-request-button">
+                  Publish request
+                </button>
+
+                <button
+                  type="button"
+                  className="request-cancel-button"
+                  onClick={handleCreateButton}
+                >
+                  Cancel
+                </button>
+              </div>
+
+              {formError && (
+                <p className="request-feedback error" role="alert">
+                  {formError}
+                </p>
+              )}
+            </form>
+          </section>
+        )}
+
+        {formMessage && (
+          <p className="request-feedback success" role="status">
+            {formMessage}
+          </p>
+        )}
+
+        {deleteError && (
+          <p className="request-feedback error" role="alert">
+            {deleteError}
+          </p>
+        )}
+
+        <section className="requests-list-section">
+          {requests.length === 0 ? (
+            <div className="requests-empty">
+              <span className="requests-empty-symbol">✳</span>
+              <h3>No requests available yet</h3>
+              <p>
+                Be the first to ask the community for help.
+              </p>
+            </div>
+          ) : (
+            <div className="requests-grid">
+              {requests.map((request) => (
+                <article key={request._id} className="request-card">
+                  {editingRequestId === request._id ? (
+                    <form
+                      className="request-form edit-request-form"
+                      onSubmit={(event) =>
+                        handleEditSubmit(event, request._id)
+                      }
+                    >
+                      <h3>Edit request</h3>
+
+                      <RequestFields
+                        data={editData}
+                        onChange={handleEditChange}
+                        prefix={`edit-${request._id}`}
+                      />
+
+                      <div className="request-form-actions">
+                        <button
+                          type="submit"
+                          className="save-request-button"
+                        >
+                          Save changes
+                        </button>
+
+                        <button
+                          type="button"
+                          className="request-cancel-button"
+                          onClick={handleCancelEdit}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+
+                      {editError && (
+                        <p className="request-feedback error" role="alert">
+                          {editError}
+                        </p>
+                      )}
+                    </form>
+                  ) : (
+                    <>
+                      <div className="request-card-visual">
+                        <span className="request-card-symbol">✳</span>
+                        <span>{request.category}</span>
+                      </div>
+
+                      <div className="request-card-content">
+                        <div className="request-card-badges">
+                          <span
+                            className={`request-status-badge ${
+                              request.status === "fulfilled"
+                                ? "fulfilled"
+                                : "open"
+                            }`}
+                          >
+                            {formatLabel(request.status)}
+                          </span>
+                        </div>
+
+                        <p className="request-category">
+                          {request.category}
+                        </p>
+
+                        <h3>{request.title}</h3>
+
+                        <p className="request-description">
+                          {request.description}
+                        </p>
+
+                        <p className="request-location">
+                          <span>⌖</span>
+                          {request.location}
+                        </p>
+
+                        <p className="request-owner">
+                          <span>◉</span>
+                          {request.owner?.name || "Community member"}
+                        </p>
+
+                        {isRequestOwner(request) && (
+                          <div className="request-owner-actions">
+                            <button
+                              type="button"
+                              className="edit-request-button"
+                              onClick={() => handleEditClick(request)}
+                            >
+                              Edit request
+                            </button>
+
+                            <button
+                              type="button"
+                              className="delete-request-button"
+                              onClick={() => handleDelete(request._id)}
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </section>
+    </main>
   );
 }
 

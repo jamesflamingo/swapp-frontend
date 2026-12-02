@@ -2,12 +2,15 @@ const API_URL = "https://swapp-backend-m3b3.onrender.com";
 
 async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem("token");
+  const isFormData = options.body instanceof FormData;
 
   const headers = {
     ...options.headers,
   };
 
-  if (options.body) {
+  // JSON requests need Content-Type.
+  // FormData requests must let the browser set it automatically.
+  if (options.body && !isFormData) {
     headers["Content-Type"] = "application/json";
   }
 

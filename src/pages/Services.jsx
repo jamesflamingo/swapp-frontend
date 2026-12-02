@@ -168,9 +168,8 @@ function Services() {
           </h1>
 
           <p className="services-hero-description">
-            Offer your skills, learn something new and
-            help your community grow.
-          </p>
+  Share your skills. Learn together.
+</p>
         </div>
       </section>
 

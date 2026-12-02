@@ -7,6 +7,14 @@ import "../styles/Items.css";
 function Items() {
   const { user } = useContext(AuthContext);
 
+  const initialFormData = {
+    title: "",
+    description: "",
+    category: "",
+    type: "exchange",
+    condition: "good",
+  };
+
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -17,16 +25,42 @@ function Items() {
   const [editingItemId, setEditingItemId] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
-  const initialFormData = {
-    title: "",
-    description: "",
-    category: "",
-    type: "exchange",
-    condition: "good",
-  };
+  const [searchInput, setSearchInput] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [editImageFile, setEditImageFile] = useState(null);
+  const [editImagePreview, setEditImagePreview] = useState("");
 
   const [formData, setFormData] = useState(initialFormData);
   const [editData, setEditData] = useState(initialFormData);
+
+  // Create image preview
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
+
+  // Edit image preview
+  useEffect(() => {
+    if (!editImageFile) {
+      setEditImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(editImageFile);
+    setEditImagePreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [editImageFile]);
 
   const fetchItems = async () => {
     try {
@@ -44,6 +78,57 @@ function Items() {
     fetchItems();
   }, []);
 
+  const validateImage = (file) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const maxSize = 5 * 1024 * 1024;
+
+    if (!allowedTypes.includes(file.type)) {
+      return "Please choose a JPG, PNG or WebP image.";
+    }
+
+    if (file.size > maxSize) {
+      return "The image must be smaller than 5 MB.";
+    }
+
+    return "";
+  };
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const validationError = validateImage(file);
+
+    if (validationError) {
+      setFormError(validationError);
+      setImageFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    setFormError("");
+    setImageFile(file);
+  };
+
+  const handleEditImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const validationError = validateImage(file);
+
+    if (validationError) {
+      setEditError(validationError);
+      setEditImageFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    setEditError("");
+    setEditImageFile(file);
+  };
+
   const handleChange = (event) => {
     setFormData({
       ...formData,
@@ -57,14 +142,25 @@ function Items() {
     setFormMessage("");
 
     try {
+      const payload = new FormData();
+
+      Object.entries(formData).forEach(([key, value]) => {
+        payload.append(key, value);
+      });
+
+      if (imageFile) {
+        payload.append("image", imageFile);
+      }
+
       await apiFetch("/api/items", {
         method: "POST",
-        body: JSON.stringify(formData),
+        body: payload,
       });
 
       await fetchItems();
 
       setFormData(initialFormData);
+      setImageFile(null);
       setShowCreateForm(false);
       setFormMessage("Item published successfully!");
     } catch (error) {
@@ -91,6 +187,7 @@ function Items() {
   const handleEditClick = (item) => {
     setEditingItemId(item._id);
     setEditError("");
+    setEditImageFile(null);
 
     setEditData({
       title: item.title,
@@ -113,13 +210,24 @@ function Items() {
     setEditError("");
 
     try {
+      const payload = new FormData();
+
+      Object.entries(editData).forEach(([key, value]) => {
+        payload.append(key, value);
+      });
+
+      if (editImageFile) {
+        payload.append("image", editImageFile);
+      }
+
       await apiFetch(`/api/items/${itemId}`, {
         method: "PUT",
-        body: JSON.stringify(editData),
+        body: payload,
       });
 
       await fetchItems();
       setEditingItemId(null);
+      setEditImageFile(null);
     } catch (error) {
       setEditError(error.message);
     }
@@ -127,7 +235,48 @@ function Items() {
 
   const handleCancelEdit = () => {
     setEditingItemId(null);
+    setEditImageFile(null);
     setEditError("");
+  };
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    setSearchTerm(searchInput.trim().toLowerCase());
+  };
+
+  const handleClearSearch = () => {
+    setSearchInput("");
+    setSearchTerm("");
+  };
+
+  const filteredItems = items.filter((item) => {
+    const searchableText = [
+      item.title,
+      item.description,
+      item.category,
+      item.type,
+      item.condition,
+      item.owner?.name,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+
+    return searchableText.includes(searchTerm);
+  });
+
+  const formatLabel = (value) => {
+    if (!value) return "";
+
+    return value
+      .split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  const isItemOwner = (item) => {
+    const ownerId = item.owner?._id || item.owner;
+    return user && String(ownerId) === String(user._id);
   };
 
   if (loading) {
@@ -150,19 +299,46 @@ function Items() {
           </h1>
 
           <p className="items-hero-description">
-            Browse, exchange or give away items
-            with people in Cádiz.
+            Browse, exchange or give away items with people in Cádiz.
           </p>
         </div>
       </section>
 
       <section className="items-content">
+        <form className="items-search" onSubmit={handleSearch}>
+          <span className="items-search-icon">⌕</span>
+
+          <input
+            type="search"
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            placeholder="Search by title, category or description..."
+            aria-label="Search items"
+          />
+
+          {searchTerm && (
+            <button
+              type="button"
+              className="items-search-clear"
+              onClick={handleClearSearch}
+            >
+              Clear
+            </button>
+          )}
+
+          <button type="submit" className="items-search-button">
+            Search
+          </button>
+        </form>
+
         <div className="items-toolbar">
           <div className="items-toolbar-text">
             <p className="items-eyebrow">Discover the community</p>
             <h2>Available items</h2>
+
             <p>
-              {items.length} {items.length === 1 ? "item" : "items"} available
+              {filteredItems.length}{" "}
+              {filteredItems.length === 1 ? "item found" : "items found"}
             </p>
           </div>
 
@@ -200,6 +376,7 @@ function Items() {
                 type="button"
                 className="close-form-button"
                 onClick={() => setShowCreateForm(false)}
+                aria-label="Close form"
               >
                 ×
               </button>
@@ -278,6 +455,33 @@ function Items() {
                 </div>
               </div>
 
+              <div className="form-field">
+                <label htmlFor="item-image">Item photo</label>
+                <input
+                  id="item-image"
+                  className="items-file-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                />
+                <p className="items-file-help">
+                  JPG, PNG or WebP · Maximum 5 MB
+                </p>
+
+                {imagePreview && (
+                  <div className="items-image-preview">
+                    <img src={imagePreview} alt="Item preview" />
+                    <button
+                      type="button"
+                      onClick={() => setImageFile(null)}
+                      className="items-remove-image"
+                    >
+                      Remove photo
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <div className="item-form-actions">
                 <button type="submit" className="add-item-button">
                   Publish item
@@ -293,18 +497,24 @@ function Items() {
               </div>
 
               {formError && (
-                <p className="form-feedback error">{formError}</p>
+                <p className="form-feedback error" role="alert">
+                  {formError}
+                </p>
               )}
             </form>
           </section>
         )}
 
         {formMessage && (
-          <p className="form-feedback success">{formMessage}</p>
+          <p className="form-feedback success" role="status">
+            {formMessage}
+          </p>
         )}
 
         {deleteError && (
-          <p className="form-feedback error">{deleteError}</p>
+          <p className="form-feedback error" role="alert">
+            {deleteError}
+          </p>
         )}
 
         <section className="items-list-section">
@@ -313,176 +523,214 @@ function Items() {
               <h3>No items available yet</h3>
               <p>Be the first to share something with the community.</p>
             </div>
+          ) : filteredItems.length === 0 ? (
+            <div className="items-empty">
+              <h3>No items found</h3>
+              <p>Try another title, category or keyword.</p>
+              <button
+                type="button"
+                className="items-reset-search"
+                onClick={handleClearSearch}
+              >
+                Show all items
+              </button>
+            </div>
           ) : (
             <div className="items-list">
-              {items.map((item) => {
-                const isOwner =
-                  user && String(item.owner?._id) === String(user._id);
+              {filteredItems.map((item) => (
+                <article key={item._id} className="item-card">
+                  {editingItemId === item._id ? (
+                    <form
+                      className="item-form edit-item-form"
+                      onSubmit={(event) =>
+                        handleEditSubmit(event, item._id)
+                      }
+                    >
+                      <h3>Edit item</h3>
 
-                return (
-                  <article key={item._id} className="item-card">
-                    {editingItemId === item._id ? (
-                      <form
-                        className="item-form edit-item-form"
-                        onSubmit={(event) =>
-                          handleEditSubmit(event, item._id)
-                        }
-                      >
-                        <h3>Edit item</h3>
+                      <div className="form-field">
+                        <label htmlFor={`edit-title-${item._id}`}>
+                          Title
+                        </label>
+                        <input
+                          id={`edit-title-${item._id}`}
+                          name="title"
+                          value={editData.title}
+                          onChange={handleEditChange}
+                          minLength="2"
+                          required
+                        />
+                      </div>
 
+                      <div className="form-field">
+                        <label htmlFor={`edit-description-${item._id}`}>
+                          Description
+                        </label>
+                        <textarea
+                          id={`edit-description-${item._id}`}
+                          name="description"
+                          value={editData.description}
+                          onChange={handleEditChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="form-field">
+                        <label htmlFor={`edit-category-${item._id}`}>
+                          Category
+                        </label>
+                        <input
+                          id={`edit-category-${item._id}`}
+                          name="category"
+                          value={editData.category}
+                          onChange={handleEditChange}
+                          required
+                        />
+                      </div>
+
+                      <div className="form-row">
                         <div className="form-field">
-                          <label htmlFor={`edit-title-${item._id}`}>
-                            Title
+                          <label htmlFor={`edit-type-${item._id}`}>
+                            Type
                           </label>
-                          <input
-                            id={`edit-title-${item._id}`}
-                            name="title"
-                            value={editData.title}
-                            onChange={handleEditChange}
-                            minLength="2"
-                            required
-                          />
-                        </div>
-
-                        <div className="form-field">
-                          <label htmlFor={`edit-description-${item._id}`}>
-                            Description
-                          </label>
-                          <textarea
-                            id={`edit-description-${item._id}`}
-                            name="description"
-                            value={editData.description}
+                          <select
+                            id={`edit-type-${item._id}`}
+                            name="type"
+                            value={editData.type}
                             onChange={handleEditChange}
                             required
-                          />
-                        </div>
-
-                        <div className="form-field">
-                          <label htmlFor={`edit-category-${item._id}`}>
-                            Category
-                          </label>
-                          <input
-                            id={`edit-category-${item._id}`}
-                            name="category"
-                            value={editData.category}
-                            onChange={handleEditChange}
-                            required
-                          />
-                        </div>
-
-                        <div className="form-row">
-                          <div className="form-field">
-                            <label htmlFor={`edit-type-${item._id}`}>
-                              Type
-                            </label>
-                            <select
-                              id={`edit-type-${item._id}`}
-                              name="type"
-                              value={editData.type}
-                              onChange={handleEditChange}
-                            >
-                              <option value="exchange">Exchange</option>
-                              <option value="giveaway">Giveaway</option>
-                            </select>
-                          </div>
-
-                          <div className="form-field">
-                            <label htmlFor={`edit-condition-${item._id}`}>
-                              Condition
-                            </label>
-                            <select
-                              id={`edit-condition-${item._id}`}
-                              name="condition"
-                              value={editData.condition}
-                              onChange={handleEditChange}
-                            >
-                              <option value="new">New</option>
-                              <option value="like-new">Like new</option>
-                              <option value="good">Good</option>
-                              <option value="fair">Fair</option>
-                              <option value="poor">Poor</option>
-                            </select>
-                          </div>
-                        </div>
-
-                        <div className="item-form-actions">
-                          <button type="submit" className="save-button">
-                            Save changes
-                          </button>
-                          <button
-                            type="button"
-                            className="cancel-button"
-                            onClick={handleCancelEdit}
                           >
-                            Cancel
-                          </button>
+                            <option value="exchange">Exchange</option>
+                            <option value="giveaway">Giveaway</option>
+                          </select>
                         </div>
 
-                        {editError && (
-                          <p className="form-feedback error">{editError}</p>
+                        <div className="form-field">
+                          <label htmlFor={`edit-condition-${item._id}`}>
+                            Condition
+                          </label>
+                          <select
+                            id={`edit-condition-${item._id}`}
+                            name="condition"
+                            value={editData.condition}
+                            onChange={handleEditChange}
+                            required
+                          >
+                            <option value="new">New</option>
+                            <option value="like-new">Like new</option>
+                            <option value="good">Good</option>
+                            <option value="fair">Fair</option>
+                            <option value="poor">Poor</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="form-field">
+                        <label htmlFor={`edit-image-${item._id}`}>
+                          Change item photo
+                        </label>
+                        <input
+                          id={`edit-image-${item._id}`}
+                          className="items-file-input"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleEditImageChange}
+                        />
+                        <p className="items-file-help">
+                          JPG, PNG or WebP · Maximum 5 MB
+                        </p>
+
+                        {(editImagePreview || item.imageUrl) && (
+                          <div className="items-image-preview">
+                            <img
+                              src={editImagePreview || item.imageUrl}
+                              alt="Current item"
+                            />
+                          </div>
                         )}
-                      </form>
-                    ) : (
-                      <>
+                      </div>
+
+                      <div className="item-form-actions">
+                        <button type="submit" className="save-button">
+                          Save changes
+                        </button>
+
+                        <button
+                          type="button"
+                          className="cancel-button"
+                          onClick={handleCancelEdit}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+
+                      {editError && (
+                        <p className="form-feedback error" role="alert">
+                          {editError}
+                        </p>
+                      )}
+                    </form>
+                  ) : (
+                    <>
+                      {item.imageUrl ? (
+                        <div className="item-card-image">
+                          <img src={item.imageUrl} alt={item.title} />
+                        </div>
+                      ) : (
                         <div className="item-card-placeholder">
                           <span className="item-placeholder-symbol">✳</span>
-                          <span>Item photo</span>
+                          <span>No photo available</span>
+                        </div>
+                      )}
+
+                      <div className="item-card-content">
+                        <div className="item-card-tags">
+                          <span className={`item-type-badge ${item.type}`}>
+                            {formatLabel(item.type)}
+                          </span>
+
+                          <span className="item-condition-badge">
+                            {formatLabel(item.condition)}
+                          </span>
                         </div>
 
-                        <div className="item-card-content">
-                          <div className="item-card-tags">
-                            <span
-                              className={`item-type-badge ${item.type}`}
+                        <p className="item-category">{item.category}</p>
+
+                        <h3>{item.title}</h3>
+
+                        <p className="item-description">
+                          {item.description}
+                        </p>
+
+                        <p className="item-owner">
+                          <span className="owner-symbol">◉</span>
+                          {item.owner?.name || "Community member"} · Cádiz
+                        </p>
+
+                        {isItemOwner(item) && (
+                          <div className="item-owner-actions">
+                            <button
+                              type="button"
+                              onClick={() => handleEditClick(item)}
+                              className="edit-item-button"
                             >
-                              {item.type === "giveaway"
-                                ? "Giveaway"
-                                : "Exchange"}
-                            </span>
+                              Edit item
+                            </button>
 
-                            <span className="item-condition-badge">
-                              {(item.condition || "good").replace("-", " ")}
-                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(item._id)}
+                              className="delete-item-button"
+                            >
+                              Delete
+                            </button>
                           </div>
-
-                          <p className="item-category">
-                            {item.category}
-                          </p>
-
-                          <h3>{item.title}</h3>
-                          <p className="item-description">
-                            {item.description}
-                          </p>
-
-                          <p className="item-owner">
-                            <span className="owner-symbol">◉</span>
-                            {item.owner?.name || "Community member"} · Cádiz
-                          </p>
-
-                          {isOwner && (
-                            <div className="item-owner-actions">
-                              <button
-                                type="button"
-                                onClick={() => handleEditClick(item)}
-                                className="edit-item-button"
-                              >
-                                Edit item
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(item._id)}
-                                className="delete-item-button"
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </>
-                    )}
-                  </article>
-                );
-              })}
+                        )}
+                      </div>
+                    </>
+                  )}
+                </article>
+              ))}
             </div>
           )}
         </section>
