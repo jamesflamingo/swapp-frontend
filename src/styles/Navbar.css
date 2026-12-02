@@ -1,49 +1,95 @@
+
 .navbar {
   width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 6%;
-  background-color: #f5f5f2;
-  border-bottom: 1px solid #e0e0dc;
+  padding: 22px 6%;
+  background-color: var(--color-sand);
+  border-bottom: 1px solid var(--color-border);
+  gap: 30px;
 }
 
 .navbar-logo {
-  font-size: 1.5rem;
-  font-weight: 800;
-  letter-spacing: 2px;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-family: "Montserrat", "Avenir Next", "Arial", sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
   text-decoration: none;
-  color: #222222;
+  color: var(--color-ink-green);
+  margin-right: -0.32em;
 }
 
 .navbar-links,
 .navbar-auth {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 28px;
 }
 
 .navbar a {
   text-decoration: none;
-  color: #444444;
-  transition: color 0.2s ease;
+  color: var(--color-ink-green);
+  transition: color 0.25s ease;
+}
+
+.navbar-links a {
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .navbar a:hover {
-  color: #888888;
+  color: var(--color-terracotta);
 }
 
 .navbar-links a.active {
+  color: var(--color-atlantic);
   font-weight: 700;
+}
+
+.navbar-auth button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 30px;
+  background-color: var(--color-atlantic);
+  color: var(--color-white);
+  font-weight: 500;
+  transition: background-color 0.25s ease;
+}
+
+.navbar-auth button:hover {
+  background-color: var(--color-ink-green);
 }
 
 .signup-link {
   padding: 10px 18px;
-  border: 1px solid #222222;
+  border: 1px solid var(--color-atlantic);
   border-radius: 30px;
+  color: var(--color-atlantic) !important;
+  transition: all 0.25s ease;
 }
 
 .signup-link:hover {
-  background-color: #222222;
-  color: #ffffff !important;
+  background-color: var(--color-atlantic);
+  color: var(--color-white) !important;
+}
+
+@media (max-width: 700px) {
+  .navbar {
+    flex-wrap: wrap;
+    padding: 18px 5%;
+  }
+
+  .navbar-logo {
+    font-size: 1.7rem;
+  }
+
+  .navbar-links,
+  .navbar-auth {
+    gap: 15px;
+    flex-wrap: wrap;
+  }
 }

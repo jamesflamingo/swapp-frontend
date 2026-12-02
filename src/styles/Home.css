@@ -1,0 +1,269 @@
+
+.home-page {
+  color: var(--color-ink-green);
+}
+
+.home-hero {
+  min-height: 82vh;
+  display: flex;
+  align-items: center;
+  padding: 70px 8%;
+  position: relative;
+  overflow: hidden;
+
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(245, 240, 230, 0.88) 0%,
+      rgba(245, 240, 230, 0.72) 30%,
+      rgba(245, 240, 230, 0.35) 55%,
+      rgba(245, 240, 230, 0.05) 100%
+    ),
+    url("../assets/cadiz-hero.jpeg");
+
+  background-size: cover;
+  background-position: center 45%;
+  background-repeat: no-repeat;
+}
+
+.home-hero-content {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  align-items: center;
+  gap: 80px;
+  position: relative;
+  z-index: 1;
+}
+
+.home-logo {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  object-fit: contain;
+}
+
+.home-hero-text {
+  max-width: 750px;
+}
+
+.home-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.home-hero-eyebrow {
+  color: #283b38;
+}
+
+.home-hero h1 {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 0 0 24px;
+  color: #283b38;
+}
+
+.home-hero h1 span {
+  color: #283b38;
+}
+
+/* INTRO */
+
+.home-intro {
+  padding: 100px 8%;
+  text-align: center;
+  background-color: var(--color-white);
+}
+
+.home-description {
+  max-width: 750px;
+  margin: 0 auto 60px;
+
+  font-size: 1.3rem;
+  line-height: 1.9;
+  font-weight: 600;
+  color: #283b38;
+}
+
+.home-intro .home-eyebrow {
+  color: #283b38;
+}
+
+.home-intro h2 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  letter-spacing: -1px;
+  margin: 0 0 24px;
+  color: #283b38;
+}
+
+.home-intro h2 span {
+  color: var(--color-atlantic);
+}
+
+.home-intro > p:last-child {
+  max-width: 650px;
+  margin: 0 auto;
+  line-height: 1.8;
+  color: var(--color-muted);
+  font-size: 1.05rem;
+}
+
+/* BUTTONS */
+
+.home-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.home-button {
+  display: inline-block;
+  padding: 15px 26px;
+  border-radius: 40px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: all 0.25s ease;
+}
+
+.home-button.primary {
+  background-color: var(--color-atlantic);
+  color: var(--color-white);
+}
+
+.home-button.primary:hover {
+  background-color: var(--color-ink-green);
+}
+
+.home-button.secondary {
+  border: 1px solid var(--color-atlantic);
+  color: var(--color-atlantic);
+  background-color: rgba(245, 240, 230, 0.55);
+}
+
+.home-button.secondary:hover {
+  background-color: var(--color-atlantic);
+  color: var(--color-white);
+}
+
+/* CARDS */
+
+.home-sections {
+  padding: 80px 8%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  background-color: var(--color-sand);
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  padding: 36px;
+  min-height: 320px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background-color: var(--color-white);
+  text-decoration: none;
+  color: var(--color-ink-green);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.home-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(40, 59, 56, 0.08);
+}
+
+.home-card-number {
+  color: var(--color-terracotta);
+  font-weight: 700;
+  letter-spacing: 2px;
+  font-size: 0.85rem;
+}
+
+.home-card h3 {
+  font-size: 1.8rem;
+  margin: 24px 0 16px;
+}
+
+.home-card p {
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+.home-card-link {
+  margin-top: auto;
+  padding-top: 24px;
+  color: var(--color-atlantic);
+  font-weight: 700;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+  .home-hero-content {
+    grid-template-columns: 220px 1fr;
+    gap: 40px;
+  }
+
+  .home-sections {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .home-hero {
+    padding: 50px 6%;
+    min-height: auto;
+    background-position: 58% center;
+
+    background-image:
+      linear-gradient(
+        rgba(245, 240, 230, 0.78),
+        rgba(245, 240, 230, 0.78)
+      ),
+      url("../assets/cadiz-hero.jpeg");
+  }
+
+  .home-hero-content {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    text-align: center;
+  }
+
+  .home-logo {
+    max-width: 180px;
+    margin: 0 auto;
+  }
+
+  .home-hero h1 {
+    font-size: 2.8rem;
+    letter-spacing: -1px;
+  }
+
+  .home-buttons {
+    justify-content: center;
+  }
+
+  .home-intro {
+    padding: 70px 6%;
+  }
+
+  .home-description {
+    font-size: 1.1rem;
+    margin-bottom: 45px;
+  }
+
+  .home-sections {
+    grid-template-columns: 1fr;
+    padding: 50px 6%;
+  }
+}

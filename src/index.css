@@ -1,11 +1,25 @@
+
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  color: #222222;
-  background-color: #f5f5f2;
+  color: #283B38;
+  background-color: #F5F0E6;
+
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  /* SWAPP - Cádiz color palette */
+  --color-atlantic: #427C85;
+  --color-sand: #F5F0E6;
+  --color-terracotta: #D97850;
+  --color-golden-sand: #D6B878;
+  --color-ink-green: #283B38;
+
+  /* Shared UI colors */
+  --color-white: #FFFFFF;
+  --color-border: #D8D0C2;
+  --color-muted: #77776F;
 }
 
 * {
@@ -16,6 +30,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: var(--color-sand);
+  color: var(--color-ink-green);
 }
 
 button,
@@ -23,4 +39,8 @@ input,
 textarea,
 select {
   font: inherit;
+}
+
+button {
+  cursor: pointer;
 }

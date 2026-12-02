@@ -7,6 +7,7 @@ import Items from "./pages/Items";
 import Services from "./pages/Services";
 import Requests from "./pages/Requests";
 import Profile from "./pages/Profile";
+import Home from "./pages/Home";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -16,7 +17,7 @@ function App() {
 
       <main className="main-content">
         <Routes>
-          <Route path="/" element={<h1>SWAPP - Home</h1>} />
+          <Route path="/" element={<Home />} />
           <Route path="/items" element={<Items />} />
           <Route path="/services" element={<Services />} />
           <Route path="/requests" element={<Requests />} />
