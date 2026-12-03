@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5000";
+const API_URL = "https://swapp-backend-m3b3.onrender.com";
 
 async function apiFetch(endpoint, options = {}) {
   const token = localStorage.getItem("token");
