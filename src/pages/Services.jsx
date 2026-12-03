@@ -24,8 +24,39 @@ function Services() {
   const [editingServiceId, setEditingServiceId] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [editImageFile, setEditImageFile] = useState(null);
+  const [editImagePreview, setEditImagePreview] = useState("");
+
   const [formData, setFormData] = useState(initialFormData);
   const [editData, setEditData] = useState(initialFormData);
+
+  // Create image preview
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
+
+  // Edit image preview
+  useEffect(() => {
+    if (!editImageFile) {
+      setEditImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(editImageFile);
+    setEditImagePreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [editImageFile]);
 
   const fetchServices = async () => {
     try {
@@ -43,6 +74,57 @@ function Services() {
     fetchServices();
   }, []);
 
+  const validateImage = (file) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const maxSize = 5 * 1024 * 1024;
+
+    if (!allowedTypes.includes(file.type)) {
+      return "Please choose a JPG, PNG or WebP image.";
+    }
+
+    if (file.size > maxSize) {
+      return "The image must be smaller than 5 MB.";
+    }
+
+    return "";
+  };
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const validationError = validateImage(file);
+
+    if (validationError) {
+      setFormError(validationError);
+      setImageFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    setFormError("");
+    setImageFile(file);
+  };
+
+  const handleEditImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const validationError = validateImage(file);
+
+    if (validationError) {
+      setEditError(validationError);
+      setEditImageFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    setEditError("");
+    setEditImageFile(file);
+  };
+
   const handleChange = (event) => {
     setFormData({
       ...formData,
@@ -56,14 +138,25 @@ function Services() {
     setFormMessage("");
 
     try {
+      const payload = new FormData();
+
+      Object.entries(formData).forEach(([key, value]) => {
+        payload.append(key, value);
+      });
+
+      if (imageFile) {
+        payload.append("image", imageFile);
+      }
+
       await apiFetch("/api/services", {
         method: "POST",
-        body: JSON.stringify(formData),
+        body: payload,
       });
 
       await fetchServices();
 
       setFormData(initialFormData);
+      setImageFile(null);
       setShowCreateForm(false);
       setFormMessage("Service published successfully!");
     } catch (error) {
@@ -92,6 +185,7 @@ function Services() {
   const handleEditClick = (service) => {
     setEditingServiceId(service._id);
     setEditError("");
+    setEditImageFile(null);
 
     setEditData({
       title: service.title,
@@ -113,13 +207,24 @@ function Services() {
     setEditError("");
 
     try {
+      const payload = new FormData();
+
+      Object.entries(editData).forEach(([key, value]) => {
+        payload.append(key, value);
+      });
+
+      if (editImageFile) {
+        payload.append("image", editImageFile);
+      }
+
       await apiFetch(`/api/services/${serviceId}`, {
         method: "PUT",
-        body: JSON.stringify(editData),
+        body: payload,
       });
 
       await fetchServices();
       setEditingServiceId(null);
+      setEditImageFile(null);
     } catch (error) {
       setEditError(error.message);
     }
@@ -127,6 +232,7 @@ function Services() {
 
   const handleCancelEdit = () => {
     setEditingServiceId(null);
+    setEditImageFile(null);
     setEditError("");
   };
 
@@ -286,6 +392,33 @@ function Services() {
                 </select>
               </div>
 
+              <div className="service-form-field">
+                <label htmlFor="service-image">Service photo</label>
+                <input
+                  id="service-image"
+                  className="services-file-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                />
+                <p className="services-file-help">
+                  JPG, PNG or WebP · Maximum 5 MB
+                </p>
+
+                {imagePreview && (
+                  <div className="services-image-preview">
+                    <img src={imagePreview} alt="Service preview" />
+                    <button
+                      type="button"
+                      onClick={() => setImageFile(null)}
+                      className="services-remove-image"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <div className="service-form-actions">
                 <button type="submit" className="add-service-button">
                   Publish service
@@ -397,6 +530,35 @@ function Services() {
                           <option value="offer">Offer a service</option>
                           <option value="request">Request a service</option>
                         </select>
+                      </div>
+
+                      <div className="service-form-field">
+                        <label htmlFor={`edit-image-${service._id}`}>
+                          Service photo
+                        </label>
+                        <input
+                          id={`edit-image-${service._id}`}
+                          className="services-file-input"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleEditImageChange}
+                        />
+                        <p className="services-file-help">
+                          JPG, PNG or WebP · Maximum 5 MB
+                        </p>
+
+                        {editImagePreview && (
+                          <div className="services-image-preview">
+                            <img src={editImagePreview} alt="Service preview" />
+                            <button
+                              type="button"
+                              onClick={() => setEditImageFile(null)}
+                              className="services-remove-image"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
                       </div>
 
                       <div className="service-form-actions">

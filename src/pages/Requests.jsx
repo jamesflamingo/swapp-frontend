@@ -80,6 +80,11 @@ function Requests() {
   const [editingRequestId, setEditingRequestId] = useState(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
 
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [editImageFile, setEditImageFile] = useState(null);
+  const [editImagePreview, setEditImagePreview] = useState("");
+
   const [formData, setFormData] = useState(initialFormData);
   const [editData, setEditData] = useState(initialFormData);
 
@@ -99,6 +104,83 @@ function Requests() {
     fetchRequests();
   }, []);
 
+  // Create image preview
+  useEffect(() => {
+    if (!imageFile) {
+      setImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(imageFile);
+    setImagePreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [imageFile]);
+
+  // Edit image preview
+  useEffect(() => {
+    if (!editImageFile) {
+      setEditImagePreview("");
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(editImageFile);
+    setEditImagePreview(previewUrl);
+
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [editImageFile]);
+
+  const validateImage = (file) => {
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const maxSize = 5 * 1024 * 1024;
+
+    if (!allowedTypes.includes(file.type)) {
+      return "Please choose a JPG, PNG or WebP image.";
+    }
+
+    if (file.size > maxSize) {
+      return "The image must be smaller than 5 MB.";
+    }
+
+    return "";
+  };
+
+  const handleImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const validationError = validateImage(file);
+
+    if (validationError) {
+      setFormError(validationError);
+      setImageFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    setFormError("");
+    setImageFile(file);
+  };
+
+  const handleEditImageChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const validationError = validateImage(file);
+
+    if (validationError) {
+      setEditError(validationError);
+      setEditImageFile(null);
+      event.target.value = "";
+      return;
+    }
+
+    setEditError("");
+    setEditImageFile(file);
+  };
+
   const handleChange = (event) => {
     setFormData({
       ...formData,
@@ -112,14 +194,25 @@ function Requests() {
     setFormMessage("");
 
     try {
+      const payload = new FormData();
+
+      Object.entries(formData).forEach(([key, value]) => {
+        payload.append(key, value);
+      });
+
+      if (imageFile) {
+        payload.append("image", imageFile);
+      }
+
       await apiFetch("/api/requests", {
         method: "POST",
-        body: JSON.stringify(formData),
+        body: payload,
       });
 
       await fetchRequests();
 
       setFormData(initialFormData);
+      setImageFile(null);
       setShowCreateForm(false);
       setFormMessage("Community request published successfully!");
     } catch (error) {
@@ -148,6 +241,7 @@ function Requests() {
   const handleEditClick = (request) => {
     setEditingRequestId(request._id);
     setEditError("");
+    setEditImageFile(null);
 
     setEditData({
       title: request.title,
@@ -169,13 +263,24 @@ function Requests() {
     setEditError("");
 
     try {
+      const payload = new FormData();
+
+      Object.entries(editData).forEach(([key, value]) => {
+        payload.append(key, value);
+      });
+
+      if (editImageFile) {
+        payload.append("image", editImageFile);
+      }
+
       await apiFetch(`/api/requests/${requestId}`, {
         method: "PUT",
-        body: JSON.stringify(editData),
+        body: payload,
       });
 
       await fetchRequests();
       setEditingRequestId(null);
+      setEditImageFile(null);
     } catch (error) {
       setEditError(error.message);
     }
@@ -183,6 +288,7 @@ function Requests() {
 
   const handleCancelEdit = () => {
     setEditingRequestId(null);
+    setEditImageFile(null);
     setEditError("");
   };
 
@@ -286,6 +392,33 @@ function Requests() {
                 prefix="new-request"
               />
 
+              <div className="request-form-field">
+                <label htmlFor="request-image">Request photo</label>
+                <input
+                  id="request-image"
+                  className="requests-file-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleImageChange}
+                />
+                <p className="requests-file-help">
+                  JPG, PNG or WebP · Maximum 5 MB
+                </p>
+
+                {imagePreview && (
+                  <div className="requests-image-preview">
+                    <img src={imagePreview} alt="Request preview" />
+                    <button
+                      type="button"
+                      onClick={() => setImageFile(null)}
+                      className="requests-remove-image"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <div className="request-form-actions">
                 <button type="submit" className="add-request-button">
                   Publish request
@@ -348,6 +481,35 @@ function Requests() {
                         onChange={handleEditChange}
                         prefix={`edit-${request._id}`}
                       />
+
+                      <div className="request-form-field">
+                        <label htmlFor={`edit-image-${request._id}`}>
+                          Request photo
+                        </label>
+                        <input
+                          id={`edit-image-${request._id}`}
+                          className="requests-file-input"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleEditImageChange}
+                        />
+                        <p className="requests-file-help">
+                          JPG, PNG or WebP · Maximum 5 MB
+                        </p>
+
+                        {editImagePreview && (
+                          <div className="requests-image-preview">
+                            <img src={editImagePreview} alt="Request preview" />
+                            <button
+                              type="button"
+                              onClick={() => setEditImageFile(null)}
+                              className="requests-remove-image"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        )}
+                      </div>
 
                       <div className="request-form-actions">
                         <button
