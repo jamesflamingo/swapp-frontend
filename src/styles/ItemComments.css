@@ -1,0 +1,243 @@
+
+/* =========================================
+   SWAPP - COMPACT ITEM COMMENTS
+========================================= */
+
+.item-comments {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20px;
+  padding: 17px;
+  background: #f5f0e6;
+  border: 1px solid #e5dfd4;
+  border-radius: 12px;
+}
+
+/* HEADER */
+
+.item-comments-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.item-comments-header h4 {
+  margin: 0;
+  color: #283b38;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.item-comments-count {
+  color: #427c85;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+/* FORM */
+
+.item-comment-form,
+.item-reply-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  margin-bottom: 16px;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+
+.item-comment-form textarea,
+.item-reply-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  background: #fff;
+  border: 1px solid #ded8cd;
+  border-radius: 9px;
+  color: #283b38;
+  font: inherit;
+  font-size: 0.85rem;
+  resize: vertical;
+  transition: border-color 0.2s ease;
+}
+
+.item-comment-form textarea:focus,
+.item-reply-form textarea:focus {
+  outline: none;
+  border-color: #427c85;
+  box-shadow: 0 0 0 2px rgba(66, 124, 133, 0.1);
+}
+
+.item-comment-form button,
+.item-reply-form button {
+  padding: 8px 17px;
+  border: none;
+  border-radius: 25px;
+  background: #d97850;
+  color: white;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.item-comment-form button:hover,
+.item-reply-form button:hover {
+  background: #bd6343;
+}
+
+.item-comment-form button:disabled,
+.item-reply-form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* EMPTY STATES */
+
+.item-comments-login,
+.item-comments-empty,
+.item-comments-status {
+  color: #77776f;
+  font-size: 0.83rem;
+  line-height: 1.5;
+}
+
+.item-comments-empty {
+  padding: 12px;
+  background: rgba(255,255,255,0.65);
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* COMMENTS */
+
+.item-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-comment {
+  padding: 13px;
+  background: #fff;
+  border: 1px solid #e9e3d9;
+  border-radius: 9px;
+}
+
+.item-comment-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.item-comment-meta strong {
+  color: #283b38;
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.item-comment-meta time {
+  color: #99958c;
+  font-size: 0.72rem;
+}
+
+.item-comment-text {
+  margin: 0;
+  color: #555b55;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ACTIONS */
+
+.item-comment-actions {
+  display: flex;
+  gap: 15px;
+  margin-top: 9px;
+}
+
+.item-comment-reply-button,
+.item-comment-delete-button {
+  padding: 0;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.item-comment-reply-button {
+  color: #427c85;
+}
+
+.item-comment-delete-button {
+  color: #d97850;
+}
+
+.item-comment-reply-button:hover,
+.item-comment-delete-button:hover {
+  opacity: 0.7;
+}
+
+/* REPLIES */
+
+.item-comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 12px;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 2px solid #d6b878;
+}
+
+.item-reply {
+  padding: 11px;
+  background: #fbf8f2;
+  border: 1px solid #ebe4d6;
+  border-radius: 8px;
+}
+
+.item-reply .item-comment-delete-button {
+  margin-top: 8px;
+}
+
+/* REPLY FORM */
+
+.item-reply-form {
+  margin-top: 12px;
+  margin-bottom: 0;
+}
+
+/* ERRORS */
+
+.item-comments-error {
+  color: #a64e39;
+  font-size: 0.8rem;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .item-comments {
+    padding: 13px;
+  }
+
+  .item-comment {
+    padding: 11px;
+  }
+
+  .item-comment-replies {
+    margin-left: 5px;
+    padding-left: 9px;
+  }
+}

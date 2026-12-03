@@ -7,6 +7,7 @@ import Items from "./pages/Items";
 import Services from "./pages/Services";
 import Requests from "./pages/Requests";
 import Profile from "./pages/Profile";
+import PublicProfile from "./pages/PublicProfile";
 import Home from "./pages/Home";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -31,6 +32,11 @@ function App() {
                 <Profile />
               </ProtectedRoute>
             }
+          />
+
+          <Route
+            path="/users/:userId"
+            element={<PublicProfile />}
           />
         </Routes>
       </main>

@@ -1,5 +1,5 @@
-
 import { useState, useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
 import apiFetch from "../services/api";
 import { AuthContext } from "../context/AuthContext";
 import "../styles/Services.css";
@@ -449,9 +449,19 @@ function Services() {
                         </p>
 
                         <p className="service-owner">
-                          <span className="service-owner-symbol">◉</span>
-                          {service.owner?.name || "Community member"}
-                        </p>
+  <span className="service-owner-symbol">◉</span>
+
+  {service.owner?._id ? (
+    <Link
+      to={`/users/${service.owner._id}`}
+      className="service-owner-link"
+    >
+      {service.owner.name || "Community member"}
+    </Link>
+  ) : (
+    service.owner?.name || "Community member"
+  )}
+</p>
 
                         {isServiceOwner(service) && (
                           <div className="service-owner-actions">

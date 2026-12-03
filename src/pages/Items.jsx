@@ -1,7 +1,9 @@
 
 import { useState, useEffect, useContext } from "react";
+import { Link } from "react-router-dom";
 import apiFetch from "../services/api";
 import { AuthContext } from "../context/AuthContext";
+import ItemComments from "../components/ItemComments";
 import "../styles/Items.css";
 
 function Items() {
@@ -703,9 +705,21 @@ function Items() {
                         </p>
 
                         <p className="item-owner">
-                          <span className="owner-symbol">◉</span>
-                          {item.owner?.name || "Community member"} · Cádiz
-                        </p>
+  <span className="owner-symbol">◉</span>
+
+  {item.owner?._id ? (
+    <Link
+      to={`/users/${item.owner._id}`}
+      className="item-owner-link"
+    >
+      {item.owner.name || "Community member"}
+    </Link>
+  ) : (
+    item.owner?.name || "Community member"
+  )}
+
+  {" · Cádiz"}
+</p>
 
                         {isItemOwner(item) && (
                           <div className="item-owner-actions">
@@ -726,6 +740,8 @@ function Items() {
                             </button>
                           </div>
                         )}
+
+                        <ItemComments itemId={item._id} />
                       </div>
                     </>
                   )}
