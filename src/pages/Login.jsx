@@ -1,7 +1,9 @@
+
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import apiFetch from "../services/api";
 import { AuthContext } from "../context/AuthContext";
+import "../styles/Auth.css";
 
 function Login() {
   const [formData, setFormData] = useState({
@@ -39,35 +41,55 @@ function Login() {
   };
 
   return (
-    <section className="login-page">
-      <h1>Welcome back to SWAPP</h1>
+    <main className="auth-page">
+      <section className="auth-card">
+        <div className="auth-heading">
+          <p className="auth-eyebrow">WELCOME BACK</p>
+          <h1>Welcome back to SWAPP.</h1>
+          <p className="auth-description">
+            Your community is waiting for you.
+          </p>
+        </div>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+        <form className="auth-form" onSubmit={handleSubmit}>
+          <div className="auth-field">
+            <label htmlFor="email">Email address</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <label htmlFor="password">Password</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          value={formData.password}
-          onChange={handleChange}
-          required
-        />
+          <div className="auth-field">
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <button type="submit">Log in</button>
-      </form>
+          {error && <p className="auth-feedback error">{error}</p>}
 
-      {error && <p>{error}</p>}
-    </section>
+          <button className="auth-submit" type="submit">
+            Log in
+          </button>
+        </form>
+
+        <div className="auth-footer">
+          <span>SWAPP · A community without currency</span>
+        </div>
+      </section>
+    </main>
   );
 }
 
