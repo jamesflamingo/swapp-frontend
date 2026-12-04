@@ -2,7 +2,9 @@ import { useState, useEffect, useContext } from "react";
 import { Link } from "react-router-dom";
 import apiFetch from "../services/api";
 import { AuthContext } from "../context/AuthContext";
+import Comments from "../components/Comments";
 import "../styles/Services.css";
+import "../styles/Comments.css";
 
 function Services() {
   const { user } = useContext(AuthContext);
@@ -658,6 +660,12 @@ function Services() {
             </div>
           )}
         </section>
+      </section>
+
+      <section className="services-comments-section">
+        <div className="services-comments-wrapper">
+          <Comments itemId="services-page" itemType="Service" />
+        </div>
       </section>
     </main>
   );

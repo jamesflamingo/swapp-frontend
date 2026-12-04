@@ -2,7 +2,9 @@
 import { useState, useEffect, useContext } from "react";
 import apiFetch from "../services/api";
 import { AuthContext } from "../context/AuthContext";
+import Comments from "../components/Comments";
 import "../styles/Requests.css";
+import "../styles/Comments.css";
 
 function RequestFields({ data, onChange, prefix }) {
   return (
@@ -609,6 +611,11 @@ function Requests() {
         </section>
       </section>
 
+      <section className="requests-comments-section">
+        <div className="requests-comments-wrapper">
+          <Comments itemId="requests-page" itemType="Request" />
+        </div>
+      </section>
     </main>
   );
 }
