@@ -402,15 +402,10 @@
 }
 
 .request-description {
-  min-height: 72px;
   margin: 0 0 18px;
   color: #6c7772;
   font-size: 0.92rem;
   line-height: 1.6;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 
 .request-location,
