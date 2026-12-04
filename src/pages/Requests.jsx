@@ -536,10 +536,16 @@ function Requests() {
                     </form>
                   ) : (
                     <>
-                      <div className="request-card-visual">
-                        <span className="request-card-symbol">✳</span>
-                        <span>{request.category}</span>
-                      </div>
+                      {request.imageUrl ? (
+                        <div className="request-card-image">
+                          <img src={request.imageUrl} alt={request.title} />
+                        </div>
+                      ) : (
+                        <div className="request-card-visual">
+                          <span className="request-card-symbol">✳</span>
+                          <span>{request.category}</span>
+                        </div>
+                      )}
 
                       <div className="request-card-content">
                         <div className="request-card-badges">

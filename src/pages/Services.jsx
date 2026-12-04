@@ -586,10 +586,16 @@ function Services() {
                     </form>
                   ) : (
                     <>
-                      <div className="service-card-visual">
-                        <span className="service-card-symbol">✳</span>
-                        <span>{formatLabel(service.category)}</span>
-                      </div>
+                      {service.imageUrl ? (
+                        <div className="service-card-image">
+                          <img src={service.imageUrl} alt={service.title} />
+                        </div>
+                      ) : (
+                        <div className="service-card-visual">
+                          <span className="service-card-symbol">✳</span>
+                          <span>{formatLabel(service.category)}</span>
+                        </div>
+                      )}
 
                       <div className="service-card-content">
                         <span
