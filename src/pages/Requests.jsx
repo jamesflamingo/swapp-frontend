@@ -312,7 +312,7 @@ function Requests() {
   };
 
   if (loading) {
-    return <p className="requests-status">Loading requests...</p>;
+    return <p className="requests-status">Loading requests...<br /><small>Waking up the server, this can take up to a minute on the first visit.</small></p>;
   }
 
   if (error) {
