@@ -282,7 +282,7 @@ function Items() {
   };
 
   if (loading) {
-    return <p className="items-status">Loading items...</p>;
+    return <p className="items-status">Loading items...<br /><small>Waking up the server, this can take up to a minute on the first visit.</small></p>;
   }
 
   if (error) {
