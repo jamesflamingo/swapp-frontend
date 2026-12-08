@@ -1,16 +1,56 @@
-# React + Vite
+# SWAPP — Cádiz Community Exchange
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> What you no longer need could be exactly what someone else needs.
 
-Currently, two official plugins are available:
+SWAPP is a full-stack community platform that connects people in Cádiz to exchange things, share skills and help each other — **no money, just people**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+🔗 **Live demo:** https://swapp-frontend-ten.vercel.app
+🛠 **Backend repo:** https://github.com/jamesflamingo/swapp-backend
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Items** — give away or exchange things that deserve a second life
+- **Services** — offer your skills or find someone who can help
+- **Requests** — ask the community for help or offer yours
+- **User accounts** — sign up, log in and public profiles with profile photos
+- **Comments** on items, services and requests
+- Image uploads
+- JWT authentication for protected actions
+- Responsive design
 
-## Expanding the ESLint configuration
+## Tech stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+**Frontend:** React · Vite · React Router · Context API · CSS · deployed on Vercel
+
+**Backend:** Node.js · Express · MongoDB + Mongoose · JWT · bcrypt · Multer + Cloudinary · deployed on Render
+
+## Project structure
+
+```
+src/
+├── components/   # Reusable UI components (e.g. Comments)
+├── context/      # Global state (auth)
+├── pages/        # Route views: Home, Items, Services, Requests, Profile...
+├── services/     # API client (api.js)
+├── styles/       # Stylesheets
+└── assets/       # Images and logo
+```
+
+## Getting started
+
+```bash
+git clone https://github.com/jamesflamingo/swapp-frontend.git
+cd swapp-frontend
+npm install
+npm run dev
+```
+
+The app talks to the deployed backend. To use a local backend, change `API_URL` in `src/services/api.js`.
+
+## Author
+
+**James Austin Williams** — Web Developer
+
+[LinkedIn](https://www.linkedin.com/in/james-austin-williams-6449a419a) · [GitHub](https://github.com/jamesflamingo)
+
+Built as a project for the Ironhack Web Development Bootcamp (2026).
