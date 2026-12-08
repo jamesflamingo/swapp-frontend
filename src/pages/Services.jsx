@@ -257,7 +257,7 @@ function Services() {
   };
 
   if (loading) {
-    return <p className="services-status">Loading services...</p>;
+    return <p className="services-status">Loading services...<br /><small>Waking up the server, this can take up to a minute on the first visit.</small></p>;
   }
 
   if (error) {
