@@ -51,6 +51,6 @@ The app talks to the deployed backend. To use a local backend, change `API_URL` 
 
 **James Austin Williams** — Web Developer
 
-[LinkedIn](https://www.linkedin.com/in/james-austin-williams-6449a419a) · [GitHub](https://github.com/jamesflamingo)
+[LinkedIn](https://www.linkedin.com/in/jamesaustinwilliams) · [GitHub](https://github.com/jamesflamingo)
 
 Built as a project for the Ironhack Web Development Bootcamp (2026).
